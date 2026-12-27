@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    container_name: robo-whatsapp-ia
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+
+  # Opcional: n8n para automações complementares (alertas, CRM, planilhas).
+  # Suba com: docker compose --profile automacao up -d
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: robo-whatsapp-n8n
+    restart: unless-stopped
+    profiles: ["automacao"]
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    environment:
+      - N8N_HOST=localhost
+      - WEBHOOK_URL=http://localhost:5678/
+
+volumes:
+  n8n_data:
